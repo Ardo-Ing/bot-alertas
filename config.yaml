@@ -1,0 +1,51 @@
+# ============================================================
+#  CONFIGURACIÓN DEL BOT DE ALERTAS — edite solo este archivo
+# ============================================================
+
+# Instrumentos a vigilar.
+# nombre: símbolo en Yahoo Finance (datos gratuitos).
+# GC=F = futuro de oro (COMEX), CL=F = futuro de WTI (NYMEX).
+# Nota: el CFD de XTB puede cotizar unos dólares distinto al futuro;
+# las alertas miden MOVIMIENTOS, así que la diferencia no las afecta.
+instrumentos:
+  ORO: "GC=F"
+  WTI: "CL=F"
+
+# Temporalidad de las velas que analiza el bot.
+# Opciones de Yahoo: "15m", "30m", "1h", "1d"
+temporalidad: "1h"
+
+# Cuántos días de historia descargar (60 días alcanza para 1h).
+historia_dias: 60
+
+# Cada cuántos minutos revisa el mercado.
+revisar_cada_min: 15
+
+# ---------------- Reglas de detección ----------------
+# 1) Tendencia: EMA rápida y lenta alineadas + ADX sobre el umbral.
+ema_rapida: 20
+ema_lenta: 50
+adx_periodo: 14
+adx_umbral_tendencia: 25
+
+# 2) Vela fuerte: el rango de la última vela cerrada supera
+#    N veces el ATR (rango promedio).
+atr_periodo: 14
+vela_fuerte_mult_atr: 2.0
+
+# 3) Movimiento fuerte: el precio se movió más de N ATR
+#    en las últimas X velas.
+movimiento_velas: 4
+movimiento_mult_atr: 3.0
+
+# 4) Ruptura: cierre por encima del máximo (o debajo del mínimo)
+#    de las últimas N velas.
+ruptura_velas: 20
+
+# No repetir la misma alerta antes de estas horas.
+enfriamiento_horas: 4
+
+# ---------------- Telegram ----------------
+# NO escriba el token aquí. Se lee de variables de entorno:
+#   TELEGRAM_TOKEN  y  TELEGRAM_CHAT_ID
+# Si no están definidas, las alertas solo se imprimen en pantalla.
