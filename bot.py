@@ -79,22 +79,32 @@ def enviar_telegram(texto: str) -> None:
 
 
 # ------------------------------------------------------------------ datos
-def descargar(simbolo: str, cfg: dict) -> pd.DataFrame:
+DIAS_POR_TF = {"15m": 30, "30m": 30, "1h": 60, "1d": 365}
+
+
+def temporalidades(cfg: dict) -> list[str]:
+    return cfg.get("temporalidades") or [cfg.get("temporalidad", "1h")]
+
+
+def descargar(simbolo: str, tf: str):
+    """Devuelve (velas_cerradas, vela_abierta_o_None)."""
     import yfinance as yf
 
     df = yf.download(
         simbolo,
-        period=f"{cfg['historia_dias']}d",
-        interval=cfg["temporalidad"],
+        period=f"{DIAS_POR_TF.get(tf, 60)}d",
+        interval=tf,
         progress=False,
         auto_adjust=False,
     )
     if df is None or df.empty:
-        raise RuntimeError(f"Sin datos para {simbolo}")
+        raise RuntimeError(f"Sin datos para {simbolo} ({tf})")
     if isinstance(df.columns, pd.MultiIndex):
         df.columns = df.columns.get_level_values(0)
     df = df[["Open", "High", "Low", "Close"]].dropna()
-    return quitar_vela_abierta(df, cfg["temporalidad"])
+    cerradas = quitar_vela_abierta(df, tf)
+    abierta = df.iloc[-1] if len(cerradas) < len(df) else None
+    return cerradas, abierta
 
 
 def quitar_vela_abierta(df: pd.DataFrame, temporalidad: str) -> pd.DataFrame:
@@ -232,18 +242,48 @@ def detectar(df: pd.DataFrame, cfg: dict) -> list[tuple[str, str]]:
     return [(clave, texto, contexto) for clave, texto in alertas]
 
 
-def formatear(nombre: str, simbolo: str, alertas: list, cfg: dict) -> str:
+def vela_en_curso(df: pd.DataFrame, abierta, tf: str, cfg: dict) -> list:
+    """Alerta temprana: la vela aún abierta ya se mueve fuerte respecto al ATR."""
+    if abierta is None or len(df) < cfg["atr_periodo"] + 2:
+        return []
+    atr_ref = atr(df, cfg["atr_periodo"]).iloc[-1]
+    rango = abierta["High"] - abierta["Low"]
+    cambio = abierta["Close"] - abierta["Open"]
+    mult = cfg.get("vela_en_curso_mult_atr", 1.5)
+    if atr_ref <= 0 or rango < mult * atr_ref:
+        return []
+    apertura = abierta.name
+    if apertura.tzinfo is None:
+        apertura = apertura.tz_localize("UTC")
+    ap_cr = apertura.tz_convert("America/Costa_Rica")
+    sube = cambio >= 0
+    texto = (f"⏳ Vela de {tf} EN CURSO (abrió {ap_cr:%H:%M} CR) ya se mueve fuerte: "
+             f"rango {rango:.2f} = {rango / atr_ref:.1f}× ATR, va {cambio:+.2f} "
+             f"({'alcista' if sube else 'bajista'}). Aún no cierra.")
+    ctx = {"cierre": abierta["Close"], "hora": apertura, "atr": atr_ref,
+           "adx": adx(df, cfg["adx_periodo"]).iloc[-1], "tendencia": "—",
+           "max": df["High"].iloc[-cfg["ruptura_velas"]:].max(),
+           "min": df["Low"].iloc[-cfg["ruptura_velas"]:].min(), "en_curso": True}
+    # clave única por vela: avisa una vez por hora y por dirección
+    return [(f"en_curso_{apertura:%Y%m%d%H%M}_{'up' if sube else 'down'}", texto, ctx)]
+
+
+def formatear(nombre: str, simbolo: str, tf: str, alertas: list, cfg: dict) -> str:
     ctx = alertas[0][2]
     hora = ctx["hora"]
     if hora.tzinfo is None:
         hora = hora.tz_localize("UTC")
-    # Yahoo marca cada vela con su hora de APERTURA; se suma la duración para mostrar el cierre
-    hora = hora + timedelta(minutes=INTERVALO_MIN.get(cfg["temporalidad"], 60))
-    hora_cr = hora.tz_convert("America/Costa_Rica")
-    lineas = [f"<b>{nombre}</b> ({simbolo}) · {cfg['temporalidad']} · cierre {hora_cr:%d/%m %H:%M} CR"]
+    if ctx.get("en_curso"):
+        encabezado = f"<b>{nombre}</b> ({simbolo}) · {tf} · vela en curso"
+    else:
+        # Yahoo marca cada vela con su hora de APERTURA; se suma la duración para mostrar el cierre
+        hora = hora + timedelta(minutes=INTERVALO_MIN.get(tf, 60))
+        hora_cr = hora.tz_convert("America/Costa_Rica")
+        encabezado = f"<b>{nombre}</b> ({simbolo}) · {tf} · cierre {hora_cr:%d/%m %H:%M} CR"
+    lineas = [encabezado]
     lineas += [f"• {a[1]}" for a in alertas]
     lineas.append(
-        f"\nPrecio: {ctx['cierre']:.2f} | ATR: {ctx['atr']:.2f} | ADX: {ctx['adx']:.0f} | "
+        f"\nPrecio: {ctx['cierre']:.2f} | ATR {tf}: {ctx['atr']:.2f} | ADX: {ctx['adx']:.0f} | "
         f"Tendencia: {ctx['tendencia']}"
     )
     lineas.append(f"Rango {cfg['ruptura_velas']} velas: {ctx['min']:.2f} – {ctx['max']:.2f}")
@@ -256,30 +296,43 @@ def revisar(cfg: dict) -> None:
     estado = cargar_estado()
     ahora = datetime.now(timezone.utc)
     enfriamiento = timedelta(hours=cfg["enfriamiento_horas"])
+    tfs = temporalidades(cfg)
+    tf_en_curso = cfg.get("vela_en_curso_tf", "1h")
 
     for nombre, simbolo in cfg["instrumentos"].items():
-        try:
-            df = descargar(simbolo, cfg)
-            alertas = detectar(df, cfg)
-        except Exception as e:
-            log(f"{nombre}: error al revisar -> {e}")
-            continue
-
-        nuevas = []
-        for clave, texto, ctx in alertas:
-            id_alerta = f"{nombre}|{clave}"
-            ultima = estado.get(id_alerta)
-            if ultima and ahora - datetime.fromisoformat(ultima) < enfriamiento:
+        for tf in tfs:
+            try:
+                df, abierta = descargar(simbolo, tf)
+                alertas = detectar(df, cfg)
+                if cfg.get("alerta_vela_en_curso", True) and tf == tf_en_curso:
+                    alertas += vela_en_curso(df, abierta, tf, cfg)
+            except Exception as e:
+                log(f"{nombre} {tf}: error al revisar -> {e}")
                 continue
-            nuevas.append((clave, texto, ctx))
-            estado[id_alerta] = ahora.isoformat()
 
-        if nuevas:
-            enviar_telegram(formatear(nombre, simbolo, nuevas, cfg))
-            log(f"{nombre}: {len(nuevas)} alerta(s) enviada(s)")
-        else:
-            log(f"{nombre}: sin novedades (cierre {df['Close'].iloc[-1]:.2f})")
+            nuevas = []
+            for clave, texto, ctx in alertas:
+                id_alerta = f"{nombre}|{tf}|{clave}"
+                ultima = estado.get(id_alerta)
+                if ultima and ahora - datetime.fromisoformat(ultima) < enfriamiento:
+                    continue
+                nuevas.append((clave, texto, ctx))
+                estado[id_alerta] = ahora.isoformat()
 
+            # mensajes separados: velas cerradas por un lado, vela en curso por otro
+            cerradas = [a for a in nuevas if not a[2].get("en_curso")]
+            en_curso = [a for a in nuevas if a[2].get("en_curso")]
+            for grupo in (cerradas, en_curso):
+                if grupo:
+                    enviar_telegram(formatear(nombre, simbolo, tf, grupo, cfg))
+            if nuevas:
+                log(f"{nombre} {tf}: {len(nuevas)} alerta(s) enviada(s)")
+            else:
+                log(f"{nombre} {tf}: sin novedades (cierre {df['Close'].iloc[-1]:.2f})")
+
+    # limpiar registros de más de 2 días para que el archivo no crezca
+    limite = ahora - timedelta(days=2)
+    estado = {k: v for k, v in estado.items() if datetime.fromisoformat(v) > limite}
     guardar_estado(estado)
 
 
@@ -293,7 +346,7 @@ def main() -> None:
         revisar(cfg)
         return
 
-    log(f"Bot iniciado: {list(cfg['instrumentos'])} en {cfg['temporalidad']}, "
+    log(f"Bot iniciado: {list(cfg['instrumentos'])} en {temporalidades(cfg)}, "
         f"revisando cada {cfg['revisar_cada_min']} min.")
     while True:
         try:

@@ -1,6 +1,6 @@
 # Bot de alertas: oro y WTI → Telegram
 
-Revisa el mercado cada 15 minutos y le avisa por Telegram cuando detecta:
+Revisa el mercado cada 15 minutos en velas de **1h y 15m** y le avisa por Telegram cuando detecta:
 
 | Alerta | Regla (ajustable en `config.yaml`) |
 |---|---|
@@ -9,6 +9,7 @@ Revisa el mercado cada 15 minutos y le avisa por Telegram cuando detecta:
 | 🟢🔴 Vela fuerte | Rango de la vela ≥ 2 × ATR |
 | 🚀⚠️ Movimiento fuerte | Cambio en 4 velas ≥ 3 × ATR |
 | ⬆️⬇️ Ruptura | Primer cierre sobre el máximo / bajo el mínimo de 20 velas |
+| ⏳ Vela de 1h en curso | La vela de 1h que aún no cierra ya tiene un rango ≥ 1.5 × ATR (aviso temprano, una vez por hora) |
 
 - Solo analiza velas **cerradas** (no avisa por una vela a medio formar).
 - No repite la misma alerta en 4 horas.
