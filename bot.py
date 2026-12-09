@@ -237,6 +237,8 @@ def formatear(nombre: str, simbolo: str, alertas: list, cfg: dict) -> str:
     hora = ctx["hora"]
     if hora.tzinfo is None:
         hora = hora.tz_localize("UTC")
+    # Yahoo marca cada vela con su hora de APERTURA; se suma la duración para mostrar el cierre
+    hora = hora + timedelta(minutes=INTERVALO_MIN.get(cfg["temporalidad"], 60))
     hora_cr = hora.tz_convert("America/Costa_Rica")
     lineas = [f"<b>{nombre}</b> ({simbolo}) · {cfg['temporalidad']} · cierre {hora_cr:%d/%m %H:%M} CR"]
     lineas += [f"• {a[1]}" for a in alertas]
