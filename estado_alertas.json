@@ -15,5 +15,8 @@
   "PLATA|15m|movimiento_bajista": "2026-12-09T19:15:24.251727+00:00",
   "PLATA|15m|ruptura_bajista": "2026-12-09T19:15:24.251727+00:00",
   "ORO|1h|vela_bajista": "2026-12-09T20:00:31.207199+00:00",
-  "PLATA|1h|vela_bajista": "2026-12-09T20:00:31.207199+00:00"
+  "PLATA|1h|vela_bajista": "2026-12-09T20:00:31.207199+00:00",
+  "ORO|15m|movimiento_alcista": "2026-12-09T20:15:27.376596+00:00",
+  "PLATA|1h|vela_alcista": "2026-12-09T20:15:27.376596+00:00",
+  "PLATA|15m|movimiento_alcista": "2026-12-09T20:15:27.376596+00:00"
 }
