@@ -53,7 +53,7 @@ enfriamiento_horas: 4
 # Regla: retroceso a la EMA20 dentro de una tendencia (ver senales.py).
 # Antes de confiar en ellas, revise el backtest (workflow «Backtest»).
 senales:
-  activo: true
+  activo: false        # APAGADO: el backtest dio resultado negativo en los 3 instrumentos
   temporalidad: "1h"
   adx_min: 20
   rr: 2.0              # TP = 2 veces la distancia del SL
