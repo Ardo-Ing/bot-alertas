@@ -31,5 +31,6 @@
   "WTI|15m|movimiento_bajista": "2026-12-10T01:45:33.081884+00:00",
   "ORO|1h|movimiento_bajista": "2026-12-10T02:00:35.698372+00:00",
   "WTI|1h|ruptura_bajista": "2026-12-10T02:00:35.698372+00:00",
-  "PLATA|1h|movimiento_bajista": "2026-12-10T02:00:35.698372+00:00"
+  "PLATA|1h|movimiento_bajista": "2026-12-10T02:00:35.698372+00:00",
+  "PLATA|15m|tendencia_BAJISTA": "2026-12-10T02:45:28.059990+00:00"
 }
