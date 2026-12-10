@@ -60,6 +60,7 @@ senales:
   sl_min_atr: 1.0
   sl_max_atr: 3.0      # si el SL queda más lejos, no hay señal
   enfriamiento_horas: 6
+  mostrar_tamano: false  # true = incluir cálculo de lotes según cuenta_usd y riesgo_pct
   cuenta_usd: 60       # actualice con su saldo
   riesgo_pct: 2        # % de la cuenta que acepta perder por operación
   contrato:            # unidades por 1 lote en XTB

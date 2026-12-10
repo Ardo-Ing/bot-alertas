@@ -136,7 +136,7 @@ def formatear(nombre: str, simbolo: str, tf: str, s: dict, hora, cfg_s: dict) ->
         "",
         "En XTB el precio puede diferir unos dólares: aplique las <b>distancias</b> "
         "(SL y TP) sobre el precio que vea en XTB.",
-        tamano(nombre, s["dist"], cfg_s),
+        tamano(nombre, s["dist"], cfg_s) if cfg_s.get("mostrar_tamano", False) else "",
         linea_historial(nombre),
         f"ADX {s['adx']:.0f} · ATR {s['atr']:.{dec}f}",
         "<i>Señal mecánica, no es recomendación. Usted decide si opera.</i>",

@@ -84,7 +84,7 @@ def resumen(rs: list[float]) -> dict:
 def main():
     cfg = yaml.safe_load(open("config.yaml", encoding="utf-8"))
     cfg_s = cfg.get("senales") or {}
-    spreads = cfg_s.get("spread") or {}
+    spreads = {} if "--sin-spread" in sys.argv else (cfg_s.get("spread") or {})
     salida = {"generado": datetime.now(timezone.utc).isoformat(), "instrumentos": {}}
     inicio_fin = []
     for nombre, simbolo in cfg["instrumentos"].items():
@@ -103,6 +103,9 @@ def main():
     ini = min(a for a, _ in inicio_fin)
     fin = max(b for _, b in inicio_fin)
     salida["periodo"] = f"{ini:%m/%Y}–{fin:%m/%Y}"
+    if "--sin-spread" in sys.argv:
+        print("(prueba sin spread: no se guardan resultados)")
+        return
     RESULTADOS_PATH.write_text(json.dumps(salida, indent=1), encoding="utf-8")
 
     if "--telegram" in sys.argv:

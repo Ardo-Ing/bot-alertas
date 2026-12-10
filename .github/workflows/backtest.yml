@@ -2,6 +2,11 @@ name: Backtest
 
 on:
   workflow_dispatch:
+    inputs:
+      sin_spread:
+        description: "Prueba sin spread (no guarda resultados)"
+        type: boolean
+        default: false
   schedule:
     - cron: "0 12 * * 6"   # sábados: recalcula con datos nuevos
 
@@ -22,7 +27,7 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Correr backtest
-        run: python backtest.py --telegram
+        run: python backtest.py ${{ inputs.sin_spread && '--sin-spread' || '--telegram' }}
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
