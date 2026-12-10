@@ -49,6 +49,77 @@ ruptura_velas: 20
 # No repetir la misma alerta antes de estas horas.
 enfriamiento_horas: 4
 
+# ---------------- Noticias y calendario ----------------
+noticias:
+  activo: true
+
+  # Calendario económico (Forex Factory, semana actual)
+  calendario: true
+  calendario_url: "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
+  calendario_monedas: ["USD"]
+  calendario_impactos: ["High"]          # agregar "Medium" para más eventos
+  calendario_titulos_siempre:            # se incluyen aunque no sean de alto impacto
+    - "Crude Oil Inventories"
+    - "OPEC"
+  resumen_hora_cr: 6                     # resumen del día a partir de esta hora
+  aviso_minutos_antes: 30
+
+  # Titulares filtrados por palabras clave
+  titulares: true
+  titulares_max_horas: 2                 # ignora noticias más viejas que esto
+  titulares_max_por_mensaje: 8
+  fuentes_rss:
+    - nombre: "investingLive"
+      url: "https://investinglive.com/feed/"
+    - nombre: "FXStreet"
+      url: "https://www.fxstreet.com/rss/news"
+    - nombre: "OilPrice"
+      url: "https://oilprice.com/rss/main"
+    - nombre: "Fed"
+      url: "https://www.federalreserve.gov/feeds/press_all.xml"
+    - nombre: "Google News (oro)"
+      url: "https://news.google.com/rss/search?q=gold+OR+silver+price+when:1h&hl=en-US&gl=US&ceid=US:en"
+    - nombre: "Google News (petróleo)"
+      url: "https://news.google.com/rss/search?q=oil+OR+crude+OR+OPEC+when:1h&hl=en-US&gl=US&ceid=US:en"
+  palabras_clave:
+    - gold
+    - silver
+    - bullion
+    - precious metal
+    - precious metals
+    - oil
+    - crude
+    - WTI
+    - Brent
+    - OPEC
+    - OPEC+
+    - EIA
+    - Hormuz
+    - Fed
+    - FOMC
+    - Warsh
+    - rate hike
+    - rate cut
+    - CPI
+    - PCE
+    - inflation
+    - nonfarm
+    - payrolls
+    - jobs report
+    - tariff
+    - tariffs
+    - sanctions
+    - Iran
+    - Saudi
+    - dollar index
+    - DXY
+    - Treasury yields
+  palabras_excluir:
+    - olive oil
+    - essential oil
+    - gold medal
+    - golden
+
 # ---------------- Telegram ----------------
 # NO escriba el token aquí. Se lee de variables de entorno:
 #   TELEGRAM_TOKEN  y  TELEGRAM_CHAT_ID

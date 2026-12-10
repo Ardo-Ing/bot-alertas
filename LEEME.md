@@ -11,6 +11,14 @@ Revisa el mercado cada 15 minutos en velas de **1h y 15m** y le avisa por Telegr
 | ⬆️⬇️ Ruptura | Primer cierre sobre el máximo / bajo el mínimo de 20 velas |
 | ⏳ Vela de 1h en curso | La vela de 1h que aún no cierra ya tiene un rango ≥ 1.5 × ATR (aviso temprano, una vez por hora) |
 
+## Noticias y calendario
+
+- 🗓️ **Agenda del día** (desde las 6:00 CR): eventos de alto impacto de EE. UU. + inventarios de crudo.
+- ⏰ **Aviso 30 min antes** de cada evento.
+- 📰 **Titulares filtrados** por palabras clave (oro, plata, petróleo, Fed, OPEP, inflación, aranceles…) desde varias fuentes RSS.
+- Fuentes, palabras clave y horarios: sección `noticias:` de `config.yaml`.
+- Llegan con hasta ~15 min de demora (el bot corre cada 15 min). No es un servicio de noticias en tiempo real.
+
 - Solo analiza velas **cerradas** (no avisa por una vela a medio formar).
 - No repite la misma alerta en 4 horas.
 - **Solo avisa. No opera ni se conecta a XTB** (XTB no tiene API).

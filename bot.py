@@ -21,6 +21,8 @@ import pandas as pd
 import requests
 import yaml
 
+from noticias import revisar_noticias
+
 BASE = Path(__file__).resolve().parent
 CONFIG_PATH = BASE / "config.yaml"
 STATE_PATH = BASE / "estado_alertas.json"
@@ -56,7 +58,7 @@ def guardar_estado(estado: dict) -> None:
 
 
 # ------------------------------------------------------------------ Telegram
-def enviar_telegram(texto: str) -> None:
+def enviar_telegram(texto: str, vista_previa: bool = True) -> None:
     token = os.environ.get("TELEGRAM_TOKEN")
     chat_id = os.environ.get("TELEGRAM_CHAT_ID")
     if not token or not chat_id:
@@ -67,7 +69,8 @@ def enviar_telegram(texto: str) -> None:
         try:
             r = requests.post(
                 url,
-                data={"chat_id": chat_id, "text": texto, "parse_mode": "HTML"},
+                data={"chat_id": chat_id, "text": texto, "parse_mode": "HTML",
+                      "disable_web_page_preview": "false" if vista_previa else "true"},
                 timeout=15,
             )
             if r.ok:
@@ -344,6 +347,7 @@ def main() -> None:
         return
     if "--once" in sys.argv:
         revisar(cfg)
+        revisar_noticias(cfg, enviar_telegram, log)
         return
 
     log(f"Bot iniciado: {list(cfg['instrumentos'])} en {temporalidades(cfg)}, "
@@ -353,6 +357,10 @@ def main() -> None:
             revisar(cfg)
         except Exception as e:
             log(f"Error general: {e}")
+        try:
+            revisar_noticias(cfg, enviar_telegram, log)
+        except Exception as e:
+            log(f"Noticias: error general: {e}")
         time.sleep(cfg["revisar_cada_min"] * 60)
 
 
