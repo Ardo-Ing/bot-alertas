@@ -13,11 +13,12 @@ Revisa el mercado cada 15 minutos en velas de **1h y 15m** y le avisa por Telegr
 
 ## Señales de entrada (SL / TP)
 
-- 🎯 Regla fija: **retroceso a la EMA20 dentro de una tendencia** (velas de 1h). Detalle en `senales.py`.
-- Cada señal trae entrada, SL, TP (2R), cuándo mover el SL a la entrada y los **lotes** según `cuenta_usd` y `riesgo_pct`.
-- Incluye el **historial de la regla** según el backtest (workflow «Backtest», se recalcula cada sábado).
-- Precios de Yahoo (futuros): en XTB aplique las **distancias** de SL y TP sobre el precio que vea.
-- Es una señal mecánica, no una recomendación.
+- 🎯 **Regla G**: el cierre **diario** rompe el máximo (o mínimo) de 20 días a favor de la tendencia (EMA20 vs EMA50). SL a 2 ATR diarios, TP a 2R.
+- Activa para **ORO y WTI** (las únicas que pasaron el backtest de 10 años en ambas mitades, con spread). PLATA no pasó.
+- Pocas señales: ~6–7 al año por instrumento; cada operación puede durar días o semanas.
+- Cada señal se **sigue automáticamente**: al tocar SL o TP llega un mensaje con el resultado y se suma al historial en vivo (`estado_senales.json`).
+- Precios de Yahoo (futuros): en XTB aplique las **distancias** de SL y TP.
+- Workflow «Backtest» (sábados) y «Variantes» (manual) para revisar reglas. Es una señal mecánica, no una recomendación.
 
 ## Noticias y calendario
 

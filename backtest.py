@@ -1,5 +1,6 @@
 """
-Backtest de la regla de senales.py con ~2 años de velas de 1h (Yahoo).
+Backtest de la regla activa (G, ruptura diaria) con 10 años de velas diarias (Yahoo).
+simular() de abajo es el de la regla antigua de 1h (se conserva como referencia).
 
 - Señal al cierre de la vela i; entrada en la APERTURA de la vela i+1 (sin mirar el futuro).
 - SL y TP se mantienen a la misma distancia de la entrada real.
@@ -82,16 +83,19 @@ def resumen(rs: list[float]) -> dict:
 
 
 def main():
+    """Backtest de la regla ACTIVA (G: ruptura diaria) con 10 años de velas diarias."""
+    from variantes import bajar, senal_ruptura as regla_g, simular as simular_v
     cfg = yaml.safe_load(open("config.yaml", encoding="utf-8"))
     cfg_s = cfg.get("senales") or {}
     spreads = {} if "--sin-spread" in sys.argv else (cfg_s.get("spread") or {})
-    salida = {"generado": datetime.now(timezone.utc).isoformat(), "instrumentos": {}}
+    p = {"rr": cfg_s.get("rr", 2.0), "sl_atr": cfg_s.get("sl_atr", 2.0)}
+    salida = {"generado": datetime.now(timezone.utc).isoformat(), "regla": "G ruptura diaria", "instrumentos": {}}
     inicio_fin = []
-    for nombre, simbolo in cfg["instrumentos"].items():
-        df = descargar_historia(simbolo)
+    for nombre in cfg_s.get("instrumentos", cfg["instrumentos"].keys()):
+        simbolo = cfg["instrumentos"][nombre]
+        df = bajar(simbolo, "1d", "10y")
         inicio_fin.append((df.index[0], df.index[-1]))
-        rs = simular(df, cfg_s, spreads.get(nombre, 0))
-        # mitad 1 vs mitad 2: ¿la regla funciona en los dos periodos o solo en uno?
+        rs = simular_v(df, regla_g, p, spreads.get(nombre, 0))
         m = len(rs) // 2
         res = resumen(rs)
         res["mitad1_R"] = float(sum(rs[:m]))
@@ -110,7 +114,7 @@ def main():
 
     if "--telegram" in sys.argv:
         from bot import enviar_telegram
-        lineas = [f"📊 <b>Backtest de la regla de señales</b> ({salida['periodo']}, velas 1h, con spread)"]
+        lineas = [f"📊 <b>Backtest regla G (ruptura diaria)</b> ({salida['periodo']}, con spread)"]
         for n, r in salida["instrumentos"].items():
             lineas.append(
                 f"• <b>{n}</b>: {r['operaciones']} ops, {r['acierto_pct']:.0f}% acierto, "

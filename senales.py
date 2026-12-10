@@ -1,5 +1,13 @@
 """
-Señales mecánicas de entrada con SL y TP: "pullback en tendencia".
+Señales mecánicas de entrada con SL y TP.
+
+REGLA ACTIVA (G): ruptura diaria de 20 velas con tendencia.
+  COMPRA: el cierre diario supera el máximo de las 20 velas anteriores y EMA20 > EMA50.
+  VENTA:  el cierre diario cae bajo el mínimo de las 20 velas anteriores y EMA20 < EMA50.
+  SL a 2 ATR diarios de la entrada; TP a 2R (4 ATR).
+  Una sola señal abierta por instrumento; cada señal se sigue hasta SL o TP.
+
+Regla antigua (pullback en tendencia, abajo) se conserva para comparaciones en variantes.py.
 
 COMPRA (venta es el espejo):
   1. Tendencia: EMA20 > EMA50, cierre > EMA50 y ADX >= adx_min.
@@ -108,66 +116,164 @@ def tamano(nombre: str, dist: float, cfg_s: dict) -> str:
             f"0.01 lote arriesgaría ${usd_por_001:.2f} (<b>{pct:.0f}% de la cuenta</b>).")
 
 
+SEGUIMIENTO_PATH = BASE / "estado_senales.json"
+
+
+# ------------------------------------------------------------------ regla G
+def senal_ruptura(df: pd.DataFrame, i: int, p: dict):
+    """Ruptura de N velas a favor de la tendencia. df ya preparado. Vela i CERRADA."""
+    n = p.get("ruptura_velas", 20)
+    if i < max(60, n):
+        return None
+    r = df.iloc[i]
+    atr = df["ATR"].iloc[i]
+    if not atr or math.isnan(atr):
+        return None
+    previo = df.iloc[i - n:i]
+    dist = p.get("sl_atr", 2.0) * atr
+    rr = p.get("rr", 2.0)
+    e = r["Close"]
+    if e > previo["High"].max() and r["EMA20"] > r["EMA50"]:
+        return {"lado": "COMPRA", "entrada": e, "sl": e - dist, "tp": e + rr * dist,
+                "dist": dist, "rr": rr, "atr": atr, "nivel": previo["High"].max()}
+    if e < previo["Low"].min() and r["EMA20"] < r["EMA50"]:
+        return {"lado": "VENTA", "entrada": e, "sl": e + dist, "tp": e - rr * dist,
+                "dist": dist, "rr": rr, "atr": atr, "nivel": previo["Low"].min()}
+    return None
+
+
+# ------------------------------------------------------------------ seguimiento
+def cargar_seg() -> dict:
+    try:
+        return json.loads(SEGUIMIENTO_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        return {"abiertas": [], "cerradas": []}
+
+
+def guardar_seg(seg: dict) -> None:
+    SEGUIMIENTO_PATH.write_text(json.dumps(seg, indent=1, ensure_ascii=False), encoding="utf-8")
+
+
 def linea_historial(nombre: str) -> str:
     try:
         res = json.loads(RESULTADOS_PATH.read_text(encoding="utf-8"))
         r = res["instrumentos"][nombre]
-        return (f"Historial de esta regla ({res['periodo']}): {r['operaciones']} ops, "
-                f"{r['acierto_pct']:.0f}% acierto, resultado {r['total_R']:+.1f}R, "
-                f"peor racha −{r['max_dd_R']:.1f}R")
+        return (f"Backtest ({res['periodo']}): {r['operaciones']} ops, {r['acierto_pct']:.0f}% acierto, "
+                f"{r['total_R']:+.1f}R, peor racha −{r['max_dd_R']:.1f}R")
     except Exception:
-        return "Historial: aún sin backtest (correr el workflow «Backtest»)"
+        return "Backtest: sin datos todavía"
 
 
-def formatear(nombre: str, simbolo: str, tf: str, s: dict, hora, cfg_s: dict) -> str:
-    from zoneinfo import ZoneInfo
-    cr = (hora + timedelta(minutes=60 if tf == "1h" else 15)).tz_convert(ZoneInfo("America/Costa_Rica"))
+def linea_en_vivo(seg: dict) -> str:
+    c = seg.get("cerradas", [])
+    if not c:
+        return "En vivo: aún no hay señales cerradas"
+    total = sum(x["R"] for x in c)
+    gan = sum(1 for x in c if x["R"] > 0)
+    return f"En vivo: {len(c)} cerradas ({gan} ganadas), total {total:+.1f}R"
+
+
+def formatear_g(nombre, simbolo, s, fecha, cfg_s, seg) -> str:
     signo = 1 if s["lado"] == "COMPRA" else -1
-    dec = 2
     icono = "🟢" if s["lado"] == "COMPRA" else "🔴"
-    return "\n".join([
-        f"🎯 {icono} <b>SEÑAL {s['lado']} · {nombre}</b> ({simbolo}) · {tf} · cierre {cr:%d/%m %H:%M} CR",
-        "Regla: retroceso a la EMA20 dentro de una tendencia",
+    que = "máximo" if s["lado"] == "COMPRA" else "mínimo"
+    lineas = [
+        f"🎯 {icono} <b>SEÑAL {s['lado']} · {nombre}</b> ({simbolo}) · diario · cierre del {fecha}",
+        f"Regla G: cierre en {que} de {cfg_s.get('ruptura_velas', 20)} días ({s['nivel']:.2f}) a favor de la tendencia",
         "",
-        f"Entrada ref.: <b>{s['entrada']:.{dec}f}</b>",
-        f"SL: <b>{s['sl']:.{dec}f}</b>  ({-signo * s['dist']:+.{dec}f} · {s['dist'] / s['atr']:.1f} ATR)",
-        f"TP: <b>{s['tp']:.{dec}f}</b>  ({signo * s['rr'] * s['dist']:+.{dec}f} · {s['rr']:.1f}R)",
-        f"Al llegar a {s['entrada'] + signo * s['dist']:.{dec}f} (+1R): mover SL a la entrada.",
+        f"Entrada ref. (cierre): <b>{s['entrada']:.2f}</b>",
+        f"SL: <b>{s['sl']:.2f}</b>  ({-signo * s['dist']:+.2f})",
+        f"TP: <b>{s['tp']:.2f}</b>  ({signo * s['rr'] * s['dist']:+.2f} · {s['rr']:.0f}R)",
         "",
-        "En XTB el precio puede diferir unos dólares: aplique las <b>distancias</b> "
-        "(SL y TP) sobre el precio que vea en XTB.",
-        tamano(nombre, s["dist"], cfg_s) if cfg_s.get("mostrar_tamano", False) else "",
+        "En XTB aplique las <b>distancias</b> de SL y TP sobre el precio que vea al entrar.",
+        "Operación de días o semanas: el swap nocturno corre en contra o a favor.",
+    ]
+    if cfg_s.get("mostrar_tamano", False):
+        lineas.append(tamano(nombre, s["dist"], cfg_s))
+    lineas += [
         linea_historial(nombre),
-        f"ADX {s['adx']:.0f} · ATR {s['atr']:.{dec}f}",
-        "<i>Señal mecánica, no es recomendación. Usted decide si opera.</i>",
-    ])
+        linea_en_vivo(seg),
+        "<i>Señal mecánica, no es recomendación. Úsela primero en la cuenta demo.</i>",
+    ]
+    return "\n".join(lineas)
 
 
-# ------------------------------------------------------------------ en vivo
+def seguir_abiertas(seg: dict, descargar, enviar, log) -> None:
+    """Revisa con velas de 1h si las señales abiertas tocaron SL o TP (si tocan ambos en una vela: SL)."""
+    from zoneinfo import ZoneInfo
+    sigue = []
+    for op in seg.get("abiertas", []):
+        try:
+            df, _ = descargar(op["simbolo"], "1h")
+        except Exception as e:
+            log(f"Seguimiento {op['nombre']}: error -> {e}")
+            sigue.append(op)
+            continue
+        desde = pd.Timestamp(op["desde_utc"])
+        idx = df.index if df.index.tz is not None else df.index.tz_localize("UTC")
+        df = df[idx >= desde]
+        largo = op["lado"] == "COMPRA"
+        res = None
+        for t, v in df.iterrows():
+            toca_sl = v["Low"] <= op["sl"] if largo else v["High"] >= op["sl"]
+            toca_tp = v["High"] >= op["tp"] if largo else v["Low"] <= op["tp"]
+            if toca_sl or toca_tp:
+                res = ("SL", -1.0, op["sl"], t) if toca_sl else ("TP", op["rr"], op["tp"], t)
+                break
+        if not res:
+            sigue.append(op)
+            continue
+        tipo, R, precio, t = res
+        cerrada = dict(op, resultado=tipo, R=R, precio_cierre=precio, cierre_utc=pd.Timestamp(t).isoformat())
+        seg.setdefault("cerradas", []).append(cerrada)
+        cr = pd.Timestamp(t).tz_convert(ZoneInfo("America/Costa_Rica"))
+        icono = "✅" if R > 0 else "❌"
+        enviar(
+            f"{icono} <b>Señal {op['lado']} {op['nombre']} cerrada en {tipo}</b> ({R:+.0f}R)\n"
+            f"Entrada {op['entrada']:.2f} → {tipo} {precio:.2f} · {cr:%d/%m %H:%M} CR\n"
+            f"{linea_en_vivo(seg)}"
+        )
+        log(f"Seguimiento {op['nombre']}: cerrada en {tipo}")
+    seg["abiertas"] = sigue
+
+
 def revisar_senales(cfg: dict, descargar, estado: dict, enviar, log) -> None:
     cfg_s = cfg.get("senales") or {}
     if not cfg_s.get("activo", False):
         return
-    tf = cfg_s.get("temporalidad", "1h")
-    ahora = datetime.now(timezone.utc)
-    enfriamiento = timedelta(hours=cfg_s.get("enfriamiento_horas", 6))
-    for nombre, simbolo in cfg["instrumentos"].items():
+    seg = cargar_seg()
+    seguir_abiertas(seg, descargar, enviar, log)
+
+    abiertas_por = {op["nombre"] for op in seg["abiertas"]}
+    ya_vistas = {(op["nombre"], op["fecha_vela"]) for op in seg["abiertas"] + seg.get("cerradas", [])}
+    ya_vistas |= {tuple(x) for x in seg.get("descartadas", [])}
+    for nombre in cfg_s.get("instrumentos", []):
+        simbolo = cfg["instrumentos"].get(nombre)
+        if not simbolo:
+            continue
         try:
-            df, _ = descargar(simbolo, tf)
+            df, _ = descargar(simbolo, "1d")
             df = preparar(df)
-            s = senal_en(df, len(df) - 1, cfg_s)
+            s = senal_ruptura(df, len(df) - 1, cfg_s)
         except Exception as e:
             log(f"Señal {nombre}: error -> {e}")
             continue
-        if not s:
+        fecha_vela = f"{df.index[-1]:%Y-%m-%d}"
+        if not s or (nombre, fecha_vela) in ya_vistas:
             continue
-        clave = f"SENAL|{nombre}|{s['lado']}"
-        ultima = estado.get(clave)
-        if ultima and ahora - datetime.fromisoformat(ultima) < enfriamiento:
+        if nombre in abiertas_por:
+            seg.setdefault("descartadas", []).append([nombre, fecha_vela])
+            log(f"Señal {nombre}: {s['lado']} ignorada (ya hay una abierta)")
             continue
-        hora = df.index[-1]
-        if hora.tzinfo is None:
-            hora = hora.tz_localize("UTC")
-        enviar(formatear(nombre, simbolo, tf, s, hora, cfg_s))
-        estado[clave] = ahora.isoformat()
+        enviar(formatear_g(nombre, simbolo, s, f"{df.index[-1]:%d/%m/%Y}", cfg_s, seg))
+        t = df.index[-1]
+        t = t.tz_localize("UTC") if t.tzinfo is None else t
+        seg["abiertas"].append({
+            "nombre": nombre, "simbolo": simbolo, "lado": s["lado"], "fecha_vela": fecha_vela,
+            "entrada": float(s["entrada"]), "sl": float(s["sl"]), "tp": float(s["tp"]),
+            "rr": float(s["rr"]), "desde_utc": (t + timedelta(days=1)).isoformat(),
+        })
+        abiertas_por.add(nombre)
         log(f"Señal {nombre}: {s['lado']} enviada")
+    seg["descartadas"] = seg.get("descartadas", [])[-50:]
+    guardar_seg(seg)
