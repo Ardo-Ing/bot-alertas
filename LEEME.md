@@ -11,6 +11,14 @@ Revisa el mercado cada 15 minutos en velas de **1h y 15m** y le avisa por Telegr
 | ⬆️⬇️ Ruptura | Primer cierre sobre el máximo / bajo el mínimo de 20 velas |
 | ⏳ Vela de 1h en curso | La vela de 1h que aún no cierra ya tiene un rango ≥ 1.5 × ATR (aviso temprano, una vez por hora) |
 
+## Señales de entrada (SL / TP)
+
+- 🎯 Regla fija: **retroceso a la EMA20 dentro de una tendencia** (velas de 1h). Detalle en `senales.py`.
+- Cada señal trae entrada, SL, TP (2R), cuándo mover el SL a la entrada y los **lotes** según `cuenta_usd` y `riesgo_pct`.
+- Incluye el **historial de la regla** según el backtest (workflow «Backtest», se recalcula cada sábado).
+- Precios de Yahoo (futuros): en XTB aplique las **distancias** de SL y TP sobre el precio que vea.
+- Es una señal mecánica, no una recomendación.
+
 ## Noticias y calendario
 
 - 🗓️ **Agenda del día** (desde las 6:00 CR): eventos de alto impacto de EE. UU. + inventarios de crudo.

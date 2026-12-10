@@ -22,6 +22,7 @@ import requests
 import yaml
 
 from noticias import revisar_noticias
+from senales import revisar_senales
 
 BASE = Path(__file__).resolve().parent
 CONFIG_PATH = BASE / "config.yaml"
@@ -332,6 +333,11 @@ def revisar(cfg: dict) -> None:
                 log(f"{nombre} {tf}: {len(nuevas)} alerta(s) enviada(s)")
             else:
                 log(f"{nombre} {tf}: sin novedades (cierre {df['Close'].iloc[-1]:.2f})")
+
+    try:
+        revisar_senales(cfg, descargar, estado, enviar_telegram, log)
+    except Exception as e:
+        log(f"Señales: error general -> {e}")
 
     # limpiar registros de más de 2 días para que el archivo no crezca
     limite = ahora - timedelta(days=2)

@@ -49,6 +49,28 @@ ruptura_velas: 20
 # No repetir la misma alerta antes de estas horas.
 enfriamiento_horas: 4
 
+# ---------------- Señales de entrada (SL/TP) ----------------
+# Regla: retroceso a la EMA20 dentro de una tendencia (ver senales.py).
+# Antes de confiar en ellas, revise el backtest (workflow «Backtest»).
+senales:
+  activo: true
+  temporalidad: "1h"
+  adx_min: 20
+  rr: 2.0              # TP = 2 veces la distancia del SL
+  sl_min_atr: 1.0
+  sl_max_atr: 3.0      # si el SL queda más lejos, no hay señal
+  enfriamiento_horas: 6
+  cuenta_usd: 60       # actualice con su saldo
+  riesgo_pct: 2        # % de la cuenta que acepta perder por operación
+  contrato:            # unidades por 1 lote en XTB
+    ORO: 100           # 0.01 lote = 1 onza (coincide con sus operaciones)
+    WTI: 1000          # 0.01 lote = 10 barriles (coincide con su operación de OIL)
+    PLATA: 5000        # VERIFICAR en la especificación de SILVER en XTB
+  spread:              # costo estimado por operación, en precio
+    ORO: 0.5
+    WTI: 0.04
+    PLATA: 0.04
+
 # ---------------- Noticias y calendario ----------------
 noticias:
   activo: true
