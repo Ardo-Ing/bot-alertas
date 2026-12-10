@@ -71,8 +71,6 @@ noticias:
   fuentes_rss:
     - nombre: "investingLive"
       url: "https://investinglive.com/feed/"
-    - nombre: "FXStreet"
-      url: "https://www.fxstreet.com/rss/news"
     - nombre: "OilPrice"
       url: "https://oilprice.com/rss/main"
     - nombre: "Fed"
