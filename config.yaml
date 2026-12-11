@@ -56,7 +56,7 @@ enfriamiento_horas: 4
 # Cada señal se sigue hasta SL o TP y el resultado se guarda en estado_senales.json.
 senales:
   activo: true
-  instrumentos: ["ORO", "WTI"]   # PLATA no pasó la prueba
+  instrumentos: ["ORO", "WTI", "BTC"]   # PLATA no pasó la prueba
   ruptura_velas: 20
   sl_atr: 2.0          # SL a 2 ATR diarios
   rr: 2.0              # TP a 2 veces la distancia del SL

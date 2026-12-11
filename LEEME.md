@@ -14,7 +14,7 @@ Revisa el mercado cada 15 minutos en velas de **1h y 15m** y le avisa por Telegr
 ## Señales de entrada (SL / TP)
 
 - 🎯 **Regla G**: el cierre **diario** rompe el máximo (o mínimo) de 20 días a favor de la tendencia (EMA20 vs EMA50). SL a 2 ATR diarios, TP a 2R.
-- Activa para **ORO y WTI** (las únicas que pasaron el backtest de 10 años en ambas mitades, con spread). PLATA no pasó.
+- Activa para **ORO, WTI y BTC** (pasaron el backtest de 10 años en ambas mitades, con spread). PLATA no pasó.
 - Pocas señales: ~6–7 al año por instrumento; cada operación puede durar días o semanas.
 - Cada señal se **sigue automáticamente**: al tocar SL o TP llega un mensaje con el resultado y se suma al historial en vivo (`estado_senales.json`).
 - Precios de Yahoo (futuros): en XTB aplique las **distancias** de SL y TP.
