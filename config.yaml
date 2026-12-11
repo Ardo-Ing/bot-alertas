@@ -12,6 +12,7 @@ instrumentos:
   ORO: "GC=F"
   WTI: "CL=F"
   PLATA: "SI=F"
+  BTC: "BTC-USD"   # bitcoin, cotiza 24/7
 
 # Temporalidades de velas que analiza el bot (velas CERRADAS).
 # Opciones de Yahoo: "15m", "30m", "1h", "1d"
@@ -66,10 +67,12 @@ senales:
     ORO: 100           # 0.01 lote = 1 onza
     WTI: 1000          # 0.01 lote = 10 barriles
     PLATA: 5000        # VERIFICAR en XTB
+    BTC: 1             # VERIFICAR en XTB (unidades de BTC por 1 lote)
   spread:              # costo estimado por operación, en precio
     ORO: 0.5
     WTI: 0.04
     PLATA: 0.04
+    BTC: 40            # estimado; revise el spread real de BITCOIN en XTB
 
 # ---------------- Noticias y calendario ----------------
 noticias:
@@ -134,6 +137,11 @@ noticias:
     - dollar index
     - DXY
     - Treasury yields
+    - bitcoin
+    - BTC
+    - crypto
+    - cryptocurrency
+    - spot bitcoin ETF
   palabras_excluir:
     - olive oil
     - essential oil
