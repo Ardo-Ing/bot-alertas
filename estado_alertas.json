@@ -28,7 +28,7 @@
   "WTI|15m|tendencia_BAJISTA": "2026-12-11T02:30:27.899218+00:00",
   "PLATA|1h|en_curso_202612092000_down": "2026-12-10T01:30:29.220792+00:00",
   "WTI|1h|en_curso_202612092000_down": "2026-12-10T01:45:33.081884+00:00",
-  "WTI|15m|movimiento_bajista": "2026-12-11T02:45:26.648206+00:00",
+  "WTI|15m|movimiento_bajista": "2026-12-11T08:30:31.991261+00:00",
   "ORO|1h|movimiento_bajista": "2026-12-10T02:00:35.698372+00:00",
   "WTI|1h|ruptura_bajista": "2026-12-11T06:00:33.000331+00:00",
   "PLATA|1h|movimiento_bajista": "2026-12-10T02:00:35.698372+00:00",
@@ -51,5 +51,6 @@
   "ORO|1h|tendencia_BAJISTA": "2026-12-11T05:00:30.982302+00:00",
   "WTI|1h|movimiento_bajista": "2026-12-11T06:07:37.328803+00:00",
   "WTI|1h|tendencia_BAJISTA": "2026-12-11T07:30:32.448531+00:00",
-  "ORO|1h|fin_tendencia_BAJISTA": "2026-12-11T08:00:31.934521+00:00"
+  "ORO|1h|fin_tendencia_BAJISTA": "2026-12-11T08:00:31.934521+00:00",
+  "WTI|1h|en_curso_202612110300_down": "2026-12-11T08:30:31.991261+00:00"
 }
