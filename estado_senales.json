@@ -1,5 +1,17 @@
 {
- "abiertas": [],
+ "abiertas": [
+  {
+   "nombre": "WTI",
+   "simbolo": "CL=F",
+   "lado": "VENTA",
+   "fecha_vela": "2026-12-11",
+   "entrada": 76.94999694824219,
+   "sl": 84.06796032877062,
+   "tp": 62.7140701871853,
+   "rr": 2.0,
+   "desde_utc": "2026-12-12T00:00:00+00:00"
+  }
+ ],
  "cerradas": [],
  "descartadas": []
 }
