@@ -17,5 +17,7 @@
   "BTC|1h|en_curso_202612131000_down": "2026-12-13T10:45:24.709397+00:00",
   "BTC|1h|vela_bajista": "2026-12-13T11:00:34.073671+00:00",
   "BTC|15m|tendencia_BAJISTA": "2026-12-13T11:30:30.850008+00:00",
-  "BTC|15m|fin_tendencia_BAJISTA": "2026-12-13T13:45:34.367011+00:00"
+  "BTC|15m|fin_tendencia_BAJISTA": "2026-12-13T13:45:34.367011+00:00",
+  "ORO|15m|ruptura_alcista": "2026-12-13T23:40:27.324949+00:00",
+  "PLATA|15m|ruptura_alcista": "2026-12-13T23:40:27.324949+00:00"
 }
