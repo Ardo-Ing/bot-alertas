@@ -33,5 +33,6 @@
   "WTI|1h|fin_tendencia_BAJISTA": "2026-12-14T07:00:35.260350+00:00",
   "WTI|1h|tendencia_BAJISTA": "2026-12-14T08:00:30.589920+00:00",
   "WTI|15m|fin_tendencia_ALCISTA": "2026-12-14T08:00:30.589920+00:00",
-  "WTI|15m|ruptura_bajista": "2026-12-14T08:15:33.113037+00:00"
+  "WTI|15m|ruptura_bajista": "2026-12-14T08:15:33.113037+00:00",
+  "BTC|1h|en_curso_202612140800_down": "2026-12-14T08:45:25.586735+00:00"
 }
