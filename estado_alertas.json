@@ -18,5 +18,8 @@
   "BTC|15m|tendencia_BAJISTA": "2026-12-13T11:30:30.850008+00:00",
   "BTC|15m|fin_tendencia_BAJISTA": "2026-12-13T13:45:34.367011+00:00",
   "ORO|15m|ruptura_alcista": "2026-12-13T23:40:27.324949+00:00",
-  "PLATA|15m|ruptura_alcista": "2026-12-13T23:40:27.324949+00:00"
+  "PLATA|15m|ruptura_alcista": "2026-12-13T23:40:27.324949+00:00",
+  "ORO|15m|tendencia_ALCISTA": "2026-12-14T00:45:33.910277+00:00",
+  "WTI|15m|ruptura_alcista": "2026-12-14T00:45:33.910277+00:00",
+  "BTC|1h|en_curso_202612140000_up": "2026-12-14T00:45:33.910277+00:00"
 }
