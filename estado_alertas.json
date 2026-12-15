@@ -65,5 +65,6 @@
   "BTC|15m|tendencia_ALCISTA": "2026-12-15T13:00:11.978372+00:00",
   "ORO|1h|vela_bajista": "2026-12-15T14:15:29.034953+00:00",
   "ORO|15m|movimiento_bajista": "2026-12-15T14:15:29.034953+00:00",
-  "BTC|15m|fin_tendencia_ALCISTA": "2026-12-15T14:15:29.034953+00:00"
+  "BTC|15m|fin_tendencia_ALCISTA": "2026-12-15T14:15:29.034953+00:00",
+  "BTC|1h|en_curso_202612151400_down": "2026-12-15T14:45:27.890780+00:00"
 }
