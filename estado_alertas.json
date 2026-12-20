@@ -1,9 +1,9 @@
 {
   "BTC|15m|ruptura_alcista": "2026-12-20T13:15:39.293496+00:00",
   "BTC|15m|vela_alcista": "2026-12-20T13:15:39.293496+00:00",
-  "BTC|15m|ruptura_bajista": "2026-12-20T02:15:55.417508+00:00",
-  "BTC|15m|vela_bajista": "2026-12-20T09:15:30.323527+00:00",
-  "BTC|15m|movimiento_bajista": "2026-12-20T14:30:43.966112+00:00",
+  "BTC|15m|ruptura_bajista": "2026-12-20T21:45:48.656142+00:00",
+  "BTC|15m|vela_bajista": "2026-12-20T21:45:48.656142+00:00",
+  "BTC|15m|movimiento_bajista": "2026-12-20T21:45:48.656142+00:00",
   "BTC|1h|ruptura_bajista": "2026-12-20T15:00:34.086513+00:00",
   "BTC|15m|tendencia_ALCISTA": "2026-12-20T13:45:28.340939+00:00",
   "BTC|15m|fin_tendencia_ALCISTA": "2026-12-19T10:15:42.465032+00:00",
