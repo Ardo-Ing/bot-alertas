@@ -25,5 +25,7 @@
   "ORO|15m|ruptura_alcista": "2026-12-21T00:00:40.405487+00:00",
   "PLATA|1h|ruptura_alcista": "2026-12-21T00:00:40.405487+00:00",
   "ORO|15m|tendencia_ALCISTA": "2026-12-21T00:45:27.831605+00:00",
-  "ORO|1h|ruptura_alcista": "2026-12-21T01:00:52.940755+00:00"
+  "ORO|1h|ruptura_alcista": "2026-12-21T01:00:52.940755+00:00",
+  "ORO|15m|vela_bajista": "2026-12-21T01:15:30.929592+00:00",
+  "PLATA|15m|ruptura_alcista": "2026-12-21T01:15:30.929592+00:00"
 }
