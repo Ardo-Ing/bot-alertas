@@ -1,5 +1,6 @@
 {
- "abiertas": [
+ "abiertas": [],
+ "cerradas": [
   {
    "nombre": "WTI",
    "simbolo": "CL=F",
@@ -9,9 +10,12 @@
    "sl": 84.06796032877062,
    "tp": 62.7140701871853,
    "rr": 2.0,
-   "desde_utc": "2026-12-12T00:00:00+00:00"
+   "desde_utc": "2026-12-12T00:00:00+00:00",
+   "resultado": "SL",
+   "R": -1.0,
+   "precio_cierre": 84.06796032877062,
+   "cierre_utc": "2026-12-22T08:00:00-05:00"
   }
  ],
- "cerradas": [],
  "descartadas": []
 }
