@@ -22,7 +22,6 @@
   "WTI|15m|tendencia_ALCISTA": "2026-12-22T23:45:31.430196+00:00",
   "PLATA|1h|ruptura_bajista": "2026-12-23T14:15:34.061754+00:00",
   "WTI|15m|movimiento_bajista": "2026-12-23T07:22:45.730438+00:00",
-  "ORO|1h|tendencia_BAJISTA": "2026-12-22T16:15:32.221607+00:00",
   "PLATA|15m|movimiento_bajista": "2026-12-23T14:30:34.434379+00:00",
   "WTI|15m|ruptura_bajista": "2026-12-24T14:45:30.572363+00:00",
   "WTI|15m|vela_bajista": "2026-12-23T14:33:32.903911+00:00",
@@ -54,7 +53,7 @@
   "ORO|15m|tendencia_ALCISTA": "2026-12-24T04:15:32.145173+00:00",
   "ORO|1h|ruptura_alcista": "2026-12-24T11:15:33.132202+00:00",
   "PLATA|1h|ruptura_alcista": "2026-12-24T15:30:40.532009+00:00",
-  "ORO|15m|fin_tendencia_ALCISTA": "2026-12-24T00:45:29.719002+00:00",
+  "ORO|15m|fin_tendencia_ALCISTA": "2026-12-24T16:26:57.313447+00:00",
   "PLATA|15m|fin_tendencia_ALCISTA": "2026-12-24T01:30:39.201153+00:00",
   "BTC|1h|en_curso_202612241400_up": "2026-12-24T14:57:05.520517+00:00",
   "BTC|1h|en_curso_202612241500_up": "2026-12-24T15:15:32.136313+00:00"
