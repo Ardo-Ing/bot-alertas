@@ -1,7 +1,7 @@
 {
   "BTC|15m|ruptura_alcista": "2026-12-27T18:00:51.112709+00:00",
   "BTC|15m|vela_alcista": "2026-12-27T18:00:51.112709+00:00",
-  "BTC|15m|ruptura_bajista": "2026-12-27T13:45:30.464411+00:00",
+  "BTC|15m|ruptura_bajista": "2026-12-27T21:00:47.954120+00:00",
   "BTC|15m|vela_bajista": "2026-12-27T20:45:25.523983+00:00",
   "BTC|15m|movimiento_bajista": "2026-12-26T03:15:50.687781+00:00",
   "BTC|15m|tendencia_ALCISTA": "2026-12-27T17:15:12.894032+00:00",
@@ -11,7 +11,7 @@
   "BTC|1h|ruptura_alcista": "2026-12-27T18:00:51.112709+00:00",
   "BTC|1h|tendencia_ALCISTA": "2026-12-25T22:00:39.356208+00:00",
   "PLATA|15m|fin_tendencia_ALCISTA": "2026-12-27T19:49:00.872726+00:00",
-  "BTC|1h|vela_bajista": "2026-12-27T14:00:31.208772+00:00",
+  "BTC|1h|vela_bajista": "2026-12-27T21:00:47.954120+00:00",
   "BTC|1h|fin_tendencia_ALCISTA": "2026-12-26T03:00:35.791780+00:00",
   "BTC|15m|fin_tendencia_BAJISTA": "2026-12-26T08:00:44.226348+00:00",
   "BTC|1h|en_curso_202612252100_up": "2026-12-25T21:45:30.000113+00:00",
