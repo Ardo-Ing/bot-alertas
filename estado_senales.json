@@ -1,5 +1,17 @@
 {
- "abiertas": [],
+ "abiertas": [
+  {
+   "nombre": "ORO",
+   "simbolo": "GC=F",
+   "lado": "VENTA",
+   "fecha_vela": "2026-12-29",
+   "entrada": 3553.300048828125,
+   "sl": 3736.904823976072,
+   "tp": 3186.0904985322313,
+   "rr": 2.0,
+   "desde_utc": "2026-12-30T00:00:00+00:00"
+  }
+ ],
  "cerradas": [
   {
    "nombre": "WTI",
